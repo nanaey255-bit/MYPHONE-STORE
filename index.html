@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYPHONE — Kecerdasan Berry. Sangat Pro.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        berry: {
+                            50: '#FFF1F3',
+                            100: '#FFE4E8',
+                            200: '#FECDD6',
+                            400: '#FF4D6D',
+                            500: '#FF2D55',
+                            600: '#E61E32',
+                            700: '#BE1227',
+                            800: '#881337',
+                            900: '#590D22',
+                        },
+                        ios: {
+                            bg: '#FFFFFF',
+                            card: '#F5F5F7',
+                            gray: '#86868B',
+                            dark: '#1D1D1F',
+                            border: 'rgba(0, 0, 0, 0.08)'
+                        }
+                    },
+                    boxShadow: {
+                        'ios': '0 10px 30px -5px rgba(0, 0, 0, 0.06), 0 4px 12px -2px rgba(0, 0, 0, 0.03)',
+                        'ios-hover': '0 20px 40px -10px rgba(230, 30, 50, 0.14), 0 8px 20px -4px rgba(0, 0, 0, 0.05)',
+                        'berry-glow': '0 10px 25px -5px rgba(230, 30, 50, 0.4)',
+                        'island': '0 12px 32px rgba(0, 0, 0, 0.28)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom iOS UI Styling & Spring Animations */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #FFFFFF;
+            color: #1D1D1F;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* iOS Frosted Glassmorphism */
+        .ios-glass {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+        }
+
+        /* Squircle-inspired rounded corners */
+        .squircle-lg {
+            border-radius: 28px;
+        }
+        .squircle-md {
+            border-radius: 20px;
+        }
+
+        /* Spring Transition Curve */
+        .ios-spring {
+            transition: all 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        /* Dynamic Island Pill Animation */
+        #dynamic-island {
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-radius 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.3s ease;
+        }
+
+        /* iOS Toggle Switch */
+        .ios-switch input:checked + .ios-slider {
+            background-color: #E61E32;
+        }
+        .ios-switch input:checked + .ios-slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Custom Range Slider */
+        input[type=range].ios-range {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range].ios-range::-webkit-slider-runnable-track {
+            height: 28px;
+            border-radius: 14px;
+            background: #E5E5EA;
+            overflow: hidden;
+        }
+        input[type=range].ios-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: -200px 0 0 186px #E61E32, 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* ==================== REALISTIC 3D SMARTPHONE STAGE ==================== */
+        .phone-3d-scene {
+            perspective: 1600px;
+            user-select: none;
+            touch-action: pan-y;
+        }
+
+        .phone-3d-object {
+            width: 300px;
+            height: 616px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: grab;
+        }
+
+        .phone-3d-object.is-dragging {
+            transition: none;
+            cursor: grabbing;
+        }
+
+        .phone-3d-object.auto-spin {
+            animation: spin360Phone 9s linear infinite;
+        }
+
+        @keyframes spin360Phone {
+            0% { transform: rotateX(4deg) rotateY(0deg); }
+            50% { transform: rotateX(-4deg) rotateY(180deg); }
+            100% { transform: rotateX(4deg) rotateY(360deg); }
+        }
+
+        .phone-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 50px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Front Face (+Z) */
+        .phone-face-front {
+            transform: translateZ(9px);
+            background: #0F0F12;
+            padding: 11px;
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.16), 0 25px 60px rgba(0,0,0,0.28);
+        }
+
+        /* Back Face (-Z) */
+        .phone-face-back {
+            transform: rotateY(180deg) translateZ(9px);
+            padding: 22px;
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,0.24), 0 25px 60px rgba(0,0,0,0.25);
+            overflow: hidden;
+            transition: background 0.45s ease;
+        }
+
+        /* Mid-frame metallic thickness layers for real 3D depth */
+        .phone-chassis-layer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50px;
+            pointer-events: none;
+            transition: background 0.45s ease, border-color 0.45s ease;
+        }
+
+        /* Polka Dot Pattern for White-Red Body */
+        .pattern-polkadot-whitered {
+            background-color: #FFFFFF !important;
+            background-image:
+                radial-gradient(#E61E32 5.5px, transparent 6px),
+                radial-gradient(#FF2D55 5.5px, transparent 6px) !important;
+            background-size: 36px 36px !important;
+            background-position: 0 0, 18px 18px !important;
+        }
+
+        /* Realistic Sapphire Camera Lens */
+        .camera-lens-3d {
+            background: radial-gradient(circle at 35% 35%, #2e3b55 0%, #0d111a 48%, #030407 85%);
+            box-shadow:
+                inset 0 2px 4px rgba(255,255,255,0.35),
+                inset 0 -3px 6px rgba(0,0,0,0.9),
+                0 6px 12px rgba(0,0,0,0.45);
+        }
+
+        /* Glass Reflection Sheen on Screen */
+        .screen-glass-sheen {
+            background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 36%, transparent 55%);
+            pointer-events: none;
+        }
+
+        /* Equalizer Bar Animation in Mini Music Player */
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 13px; }
+        }
+        .eq-bar {
+            animation: eqBounce 0.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="selection:bg-berry-600 selection:text-white pb-20 md:pb-0">
+
+    <!-- ==================== 1. iOS TOP STATUS & FROSTED NAVIGATION BAR ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 ios-glass border-b border-black/[0.06]">
+        <!-- Subtle iOS Status Bar -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-1.5 pb-1 flex items-center justify-between text-[11px] font-semibold text-ios-dark/70 select-none">
+            <div class="flex items-center gap-2">
+                <span id="ios-clock">16:06</span>
+                <span class="hidden sm:inline-block text-berry-600 font-bold">• MYPHONE 5G Ultra</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span>Gratis Ongkir Seluruh Indonesia</span>
+                <div class="flex items-center gap-1.5 ml-2">
+                    <svg class="w-3.5 h-3.5 text-ios-dark" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2 20h2V10H2v10zm4 0h2V7H6v13zm4 0h2V4h-2v16zm4 0h2V1h-2v19z"/>
+                    </svg>
+                    <div class="w-5 h-2.5 border border-ios-dark/60 rounded-[3px] p-[1px] flex items-center">
+                        <div class="w-full h-full bg-berry-600 rounded-[1.5px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation Bar -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between">
+            <!-- Brand Logo: Cute Bitten Strawberry SVG + MYPHONE -->
+            <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-2xl bg-berry-600 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <!-- Custom Cute Chubby Strawberry with Iconic Bite Mark -->
+                    <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <mask id="nav-berry-bite">
+                                <rect width="40" height="40" fill="white"/>
+                                <!-- Curved Bite Mark on Top-Right -->
+                                <circle cx="31.5" cy="16.5" r="5.2" fill="black"/>
+                                <circle cx="29.2" cy="21.5" r="4.3" fill="black"/>
+                            </mask>
+                        </defs>
+                        <!-- Cute Leafy Crown -->
+                        <path d="M20 5C18.2 5 16.8 6.3 16.5 7.8C14.3 6.9 11.4 7.5 10.2 9.5C12.3 10.6 15.1 10.7 17.3 10C18.1 11.2 19 11.9 20 11.9C21 11.9 21.9 11.2 22.7 10C24.9 10.7 27.7 10.6 29.8 9.5C28.6 7.5 25.7 6.9 23.5 7.8C23.2 6.3 21.8 5 20 5Z" fill="white"/>
+                        <!-- Cute Stem -->
+                        <path d="M20 3.2V6.2" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+                        <!-- Chubby Strawberry Body with Bite Mask -->
+                        <g mask="url(#nav-berry-bite)">
+                            <path d="M20 11.5C13.2 11.5 8.5 15.6 8.5 21.6C8.5 28.8 15.6 34.8 20 34.8C24.4 34.8 31.5 28.8 31.5 21.6C31.5 15.6 26.8 11.5 20 11.5Z" fill="white"/>
+                            <!-- Cute Seeds -->
+                            <ellipse cx="15.5" cy="17.5" rx="1.1" ry="1.6" fill="#E61E32"/>
+                            <ellipse cx="22.5" cy="17.2" rx="1.1" ry="1.6" fill="#E61E32"/>
+                            <ellipse cx="14" cy="23.2" rx="1.1" ry="1.6" fill="#E61E32"/>
+                            <ellipse cx="20" cy="22.8" rx="1.1" ry="1.6" fill="#E61E32"/>
+                            <ellipse cx="17.5" cy="28.2" rx="1.1" ry="1.6" fill="#E61E32"/>
+                            <ellipse cx="23.2" cy="27.2" rx="1.1" ry="1.6" fill="#E61E32"/>
+                        </g>
+                    </svg>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-ios-dark">MYPHONE</span>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <div class="hidden md:flex items-center gap-8 text-[13px] font-medium text-ios-dark/80">
+                <a href="#hero" class="hover:text-berry-600 transition-colors">Studio 3D</a>
+                <a href="#store" class="hover:text-berry-600 transition-colors">Store</a>
+                <a href="#store" onclick="filterByCategory('pro')" class="hover:text-berry-600 transition-colors">MYPHONE 17 Pro</a>
+                <a href="#features" class="hover:text-berry-600 transition-colors">Teknologi Berry</a>
+                <a href="#footer" class="hover:text-berry-600 transition-colors">Dukungan</a>
+            </div>
+
+            <!-- Action Icons (Search & Shopping Bag) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="toggleSearchBar()" aria-label="Cari produk" class="p-2 rounded-full hover:bg-black/5 text-ios-dark transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+                    </svg>
+                </button>
+
+                <button onclick="toggleCart(true)" aria-label="Tas Belanja" class="relative p-2 rounded-full hover:bg-black/5 text-ios-dark transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    <span id="cart-badge" class="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-berry-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
+                        0
+                    </span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Expandable Search Bar -->
+        <div id="search-drawer" class="hidden border-t border-black/[0.06] bg-white/95 px-4 py-3">
+            <div class="max-w-2xl mx-auto flex items-center gap-3 bg-ios-card px-4 py-2.5 rounded-2xl">
+                <svg class="w-4 h-4 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input type="text" id="search-input" onkeyup="handleSearch(this.value)" placeholder="Cari MYPHONE 17 Pro, Burgundy, Polkadot..." class="w-full bg-transparent text-sm focus:outline-none text-ios-dark placeholder-ios-gray">
+                <button onclick="toggleSearchBar()" class="text-xs font-semibold text-berry-600 hover:underline">Tutup</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== INTERACTIVE FLOATING DYNAMIC ISLAND PILL ==================== -->
+    <div class="fixed top-[86px] sm:top-[92px] left-0 right-0 z-30 flex justify-center pointer-events-none px-4">
+        <div id="dynamic-island" onclick="expandIslandToggle()" class="pointer-events-auto cursor-pointer bg-[#121214] text-white rounded-full shadow-island px-4 py-2 flex items-center justify-between gap-3 w-[260px] sm:w-[300px] h-[38px] overflow-hidden border border-white/10">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-berry-500 animate-pulse"></span>
+                <span id="island-title" class="text-xs font-semibold tracking-tight truncate">Promo Berry: Diskon 10%</span>
+            </div>
+            <div id="island-right" class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-berry-600/30 text-berry-400">BERRY10</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. HERO SECTION WITH REALISTIC 3D TOUCHSCREEN PHONE ==================== -->
+    <section id="hero" class="pt-36 sm:pt-40 pb-16 sm:pb-24 px-4 sm:px-6 bg-gradient-to-b from-white via-white to-ios-card overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            
+            <!-- Left Column: Typography, 3D Color Swatches & Purchase CTA -->
+            <div class="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-berry-50 border border-berry-200/70 mb-5">
+                    <span class="w-2 h-2 rounded-full bg-berry-600"></span>
+                    <span class="text-xs font-semibold text-berry-600 tracking-wide uppercase">Baru • Edisi Spesial Bitten Berry</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-ios-dark leading-[1.06]">
+                    MYPHONE 17 Pro Max
+                </h1>
+                <p class="mt-3 text-xl sm:text-2xl font-semibold bg-gradient-to-r from-berry-600 via-berry-500 to-ios-dark bg-clip-text text-transparent">
+                    Titanium. Kecerdasan Berry. Sangat Pro.
+                </p>
+                <p class="mt-3 text-sm sm:text-base text-ios-gray max-w-lg leading-relaxed">
+                    Putar model 3D di samping untuk melihat desain logo stroberi berbekas gigitan, atau sentuh layarnya langsung untuk mencoba sistem operasi iOS-style MYPHONE.
+                </p>
+
+                <!-- Interactive 3D Body Color Selector -->
+                <div class="mt-6 w-full max-w-md bg-white/90 backdrop-blur-md p-4 rounded-3xl border border-black/[0.06] shadow-ios">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-ios-gray">Pilih Warna Bodi 3D</span>
+                        <span id="hero-color-label" class="text-xs font-extrabold text-berry-600">Merah Stroberi (Berry Red)</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2.5">
+                        <!-- 1. Hitam -->
+                        <button onclick="set3DPhoneColor('black')" id="swatch-3d-black" class="color-3d-btn group flex flex-col items-center gap-1.5 p-2 rounded-2xl border border-transparent hover:bg-ios-card transition-all">
+                            <span class="w-8 h-8 rounded-full bg-[#18181B] border-2 border-white shadow-md ring-1 ring-black/20 group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[10px] font-bold text-ios-dark">Hitam</span>
+                        </button>
+                        <!-- 2. Burgundy -->
+                        <button onclick="set3DPhoneColor('burgundy')" id="swatch-3d-burgundy" class="color-3d-btn group flex flex-col items-center gap-1.5 p-2 rounded-2xl border border-transparent hover:bg-ios-card transition-all">
+                            <span class="w-8 h-8 rounded-full bg-[#5E1224] border-2 border-white shadow-md ring-1 ring-black/20 group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[10px] font-bold text-ios-dark">Burgundy</span>
+                        </button>
+                        <!-- 3. Merah -->
+                        <button onclick="set3DPhoneColor('red')" id="swatch-3d-red" class="color-3d-btn active-swatch group flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-berry-50 border border-berry-200 transition-all">
+                            <span class="w-8 h-8 rounded-full bg-[#E61E32] border-2 border-white shadow-md ring-2 ring-berry-600 group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[10px] font-bold text-berry-600">Merah</span>
+                        </button>
+                        <!-- 4. Polkadot Putih Merah -->
+                        <button onclick="set3DPhoneColor('polkadot-whitered')" id="swatch-3d-polkadot-whitered" class="color-3d-btn group flex flex-col items-center gap-1.5 p-2 rounded-2xl border border-transparent hover:bg-ios-card transition-all">
+                            <span class="w-8 h-8 rounded-full border-2 border-white shadow-md ring-1 ring-black/20 group-hover:scale-110 transition-transform" style="background-color:#FFFFFF; background-image: radial-gradient(#E61E32 2px, transparent 2.3px), radial-gradient(#E61E32 2px, transparent 2.3px); background-size: 10px 10px; background-position: 0 0, 5px 5px;"></span>
+                            <span class="text-[10px] font-bold text-ios-dark leading-tight text-center">Polkadot Putih</span>
+                        </button>
+                        <!-- 5. Merah Polkadot / Merah Glossy -->
+                        <button onclick="set3DPhoneColor('polkadot-redwhite')" id="swatch-3d-polkadot-redwhite" class="color-3d-btn group flex flex-col items-center gap-1.5 p-2 rounded-2xl border border-transparent hover:bg-ios-card transition-all">
+                            <span class="w-8 h-8 rounded-full border-2 border-white shadow-md ring-1 ring-black/20 group-hover:scale-110 transition-transform" style="background-color:#D9162B; background-image: radial-gradient(#FFFFFF 2px, transparent 2.3px), radial-gradient(#FFE4E8 2px, transparent 2.3px); background-size: 10px 10px; background-position: 0 0, 5px 5px;"></span>
+                            <span class="text-[10px] font-bold text-ios-dark leading-tight text-center">Polkadot Merah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero CTA Buttons -->
+                <div class="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
+                    <button onclick="buyHeroConfiguredPhone()" class="px-7 py-3.5 rounded-full bg-berry-600 hover:bg-berry-700 text-white font-semibold text-sm sm:text-base shadow-berry-glow ios-spring hover:scale-[1.03] active:scale-95">
+                        Beli MYPHONE 17 Pro Max
+                    </button>
+                    <a href="#store" class="px-6 py-3.5 rounded-full bg-white hover:bg-black/[0.04] border border-black/10 text-ios-dark font-semibold text-sm sm:text-base ios-spring flex items-center gap-1.5">
+                        <span>Semua Model</span>
+                        <svg class="w-4 h-4 text-berry-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+                <p class="mt-3 text-xs text-ios-gray font-medium">Mulai dari Rp 21.999.000 • Bebas ongkir & cicilan 0%</p>
+            </div>
+
+            <!-- Right Column: INTERACTIVE 3D SMARTPHONE STAGE -->
+            <div class="lg:col-span-6 flex flex-col items-center justify-center relative">
+                <!-- Ambient Color Aura Behind 3D Phone -->
+                <div id="phone-3d-aura" class="absolute w-80 h-80 sm:w-[420px] sm:h-[420px] bg-berry-500/20 rounded-full blur-3xl -z-10 transition-colors duration-500"></div>
+
+                <!-- 3D View Controls Pill Bar (iOS Floating Control) -->
+                <div class="mb-5 inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white/90 backdrop-blur-md border border-black/[0.08] shadow-sm z-20">
+                    <button onclick="rotatePhoneTo('front')" id="btn-view-front" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-berry-600 text-white transition-all">
+                        Layar Depan
+                    </button>
+                    <button onclick="rotatePhoneTo('angle')" id="btn-view-angle" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ios-dark hover:bg-ios-card transition-all">
+                        Sudut 3D
+                    </button>
+                    <button onclick="rotatePhoneTo('back')" id="btn-view-back" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-ios-dark hover:bg-ios-card transition-all">
+                        Bodi Belakang
+                    </button>
+                    <button onclick="toggleAutoSpin()" id="btn-view-spin" class="px-3 py-1.5 rounded-full text-xs font-bold text-ios-dark hover:bg-ios-card transition-all flex items-center gap-1" title="Putar Otomatis 360°">
+                        <svg class="w-3.5 h-3.5 text-berry-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>360°</span>
+                    </button>
+                </div>
+
+                <!-- 3D SCENE CONTAINER -->
+                <div class="phone-3d-scene py-2 flex items-center justify-center">
+                    <div id="phone-3d-model" class="phone-3d-object" style="transform: rotateX(4deg) rotateY(-16deg);">
+                        
+                        <!-- 3D METALLIC SIDE CHASSIS LAYERS (Simulates 9mm Titanium Thickness) -->
+                        <div class="phone-chassis-layer phone-frame-tint" style="transform: translateZ(6px); background: #B81426;"></div>
+                        <div class="phone-chassis-layer phone-frame-tint" style="transform: translateZ(3px); background: #9E1020;"></div>
+                        <div class="phone-chassis-layer phone-frame-tint" style="transform: translateZ(0px); background: #850C1A;"></div>
+                        <div class="phone-chassis-layer phone-frame-tint" style="transform: translateZ(-3px); background: #9E1020;"></div>
+                        <div class="phone-chassis-layer phone-frame-tint" style="transform: translateZ(-6px); background: #B81426;"></div>
+
+                        <!-- ==================== FRONT FACE: INTERACTIVE iOS TOUCHSCREEN ==================== -->
+                        <div class="phone-face phone-face-front">
+                            <!-- Glass Sheen Overlay -->
+                            <div class="absolute inset-2.5 rounded-[40px] screen-glass-sheen z-30"></div>
+
+                            <!-- Inner OLED Touchscreen Display -->
+                            <div id="phone-touchscreen" class="w-full h-full rounded-[40px] bg-gradient-to-b from-[#FFF5F6] via-white to-[#FFE4E8] overflow-hidden relative flex flex-col justify-between transition-all duration-300" style="filter: brightness(1);">
+                                
+                                <!-- Top Status Bar + Interactive Phone Dynamic Island -->
+                                <div class="px-5 pt-2.5 pb-1 flex items-center justify-between text-[10px] font-bold text-ios-dark z-20 shrink-0">
+                                    <span id="phone-screen-time">16:06</span>
+                                    
+                                    <!-- Tappable Dynamic Island inside Phone -->
+                                    <div id="phone-mini-island" onclick="togglePhoneMusicIsland(event)" class="cursor-pointer bg-black text-white rounded-full px-2.5 h-6 min-w-[96px] flex items-center justify-between gap-2 transition-all duration-300 hover:scale-105 shadow-md">
+                                        <span class="w-2 h-2 rounded-full bg-berry-500 animate-ping"></span>
+                                        <span id="mini-island-text" class="text-[9px] font-semibold truncate">Berry Beats</span>
+                                        <div class="flex items-end gap-[1.5px] h-3">
+                                            <span class="w-[2px] bg-berry-400 rounded-full eq-bar" style="animation-delay:0s"></span>
+                                            <span class="w-[2px] bg-berry-500 rounded-full eq-bar" style="animation-delay:0.2s"></span>
+                                            <span class="w-[2px] bg-white rounded-full eq-bar" style="animation-delay:0.4s"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Signal & Control Center Trigger -->
+                                    <button onclick="togglePhoneControlCenter(event)" title="Buka Control Center" class="flex items-center gap-1 hover:opacity-70">
+                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                                        <div class="w-4 h-2 border border-ios-dark rounded-[2px] p-[0.5px]">
+                                            <div class="w-full h-full bg-berry-600"></div>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <!-- ==================== SCREEN STATE 1: LOCK SCREEN ==================== -->
+                                <div id="screen-lock" class="flex-1 flex flex-col justify-between px-4 pb-3 pt-2 z-10">
+                                    <div class="text-center mt-2">
+                                        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-berry-50 text-berry-600 text-[9px] font-bold mb-1">
+                                            <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                                            <span>FaceID Berry Siap</span>
+                                        </div>
+                                        <p class="text-[11px] font-semibold text-berry-600">Kamis, 3 Desember</p>
+                                        <p id="lock-big-clock" class="text-5xl font-extrabold tracking-tight text-ios-dark">16:06</p>
+                                    </div>
+
+                                    <!-- Lock Screen Interactive Widgets -->
+                                    <div class="space-y-2.5">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div class="bg-white/90 backdrop-blur-md p-2.5 rounded-2xl shadow-xs border border-berry-100">
+                                                <div class="flex justify-between text-[9px] font-bold">
+                                                    <span class="text-berry-600">B19 PRO</span>
+                                                    <span>99%</span>
+                                                </div>
+                                                <div class="mt-1.5 w-full h-1.5 bg-berry-100 rounded-full overflow-hidden">
+                                                    <div class="w-[99%] h-full bg-berry-600"></div>
+                                                </div>
+                                                <p class="text-[8px] text-ios-gray mt-1">36 Jam Siaga</p>
+                                            </div>
+                                            <div class="bg-berry-600 text-white p-2.5 rounded-2xl shadow-xs flex flex-col justify-between">
+                                                <span class="text-[9px] font-semibold opacity-90">BerryVision</span>
+                                                <p class="text-[11px] font-extrabold mt-1">48MP ProRAW</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Interactive Notification Card -->
+                                        <div onclick="unlockPhoneScreen()" class="cursor-pointer bg-white/95 p-2.5 rounded-2xl shadow-xs border border-black/5 flex items-center gap-2.5 hover:scale-[1.02] transition-transform">
+                                            <div class="w-8 h-8 rounded-xl bg-berry-600 text-white flex items-center justify-center shrink-0 font-bold text-xs">
+                                                🍓
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-[10px] font-extrabold text-ios-dark">MYPHONE OS 19</p>
+                                                <p class="text-[9px] text-ios-gray truncate">Ketuk untuk membuka layar sentuh!</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tap / Swipe Up to Unlock Button -->
+                                    <div class="text-center pt-1">
+                                        <button onclick="unlockPhoneScreen()" class="w-full py-2 rounded-2xl bg-ios-dark/90 hover:bg-berry-600 text-white text-[11px] font-bold tracking-wide transition-colors shadow-sm">
+                                            Ketuk untuk Buka Kunci
+                                        </button>
+                                        <div class="w-24 h-1 bg-ios-dark/70 rounded-full mx-auto mt-2"></div>
+                                    </div>
+                                </div>
+
+                                <!-- ==================== SCREEN STATE 2: UNLOCKED HOME SCREEN ==================== -->
+                                <div id="screen-home" class="hidden flex-1 flex-col justify-between px-4 pb-3 pt-2 z-10">
+                                    <!-- Top Weather & Berry Music Widget -->
+                                    <div class="space-y-3">
+                                        <div class="bg-gradient-to-r from-berry-600 to-berry-700 text-white p-3 rounded-2xl shadow-sm flex items-center justify-between">
+                                            <div>
+                                                <p class="text-[9px] uppercase tracking-wider opacity-80 font-bold">Batam • Cerah</p>
+                                                <p class="text-xl font-extrabold">31°C</p>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="text-lg">☀️</span>
+                                                <p class="text-[9px] font-medium opacity-90">Berry Index: Optimal</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Interactive App Grid (4x2) -->
+                                        <div class="grid grid-cols-4 gap-2.5 pt-1 text-center">
+                                            <!-- App 1: Kamera -->
+                                            <button onclick="openPhoneApp('camera')" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-zinc-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Kamera</span>
+                                            </button>
+
+                                            <!-- App 2: Musik -->
+                                            <button onclick="openPhoneApp('music')" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-berry-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z"/></svg>
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Musik</span>
+                                            </button>
+
+                                            <!-- App 3: Tema Warna -->
+                                            <button onclick="openPhoneApp('themes')" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-berry-500 to-amber-400 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Bodi 3D</span>
+                                            </button>
+
+                                            <!-- App 4: Control Center -->
+                                            <button onclick="togglePhoneControlCenter(event)" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-white border border-black/10 text-ios-dark flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                                    <svg class="w-5 h-5 text-berry-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Kontrol</span>
+                                            </button>
+
+                                            <!-- App 5: Store -->
+                                            <button onclick="buyHeroConfiguredPhone()" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-berry-100 text-berry-600 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform font-extrabold text-sm">
+                                                    🍓
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Beli HP</span>
+                                            </button>
+
+                                            <!-- App 6: Kunci Layar -->
+                                            <button onclick="lockPhoneScreen()" class="flex flex-col items-center gap-1 group">
+                                                <div class="w-11 h-11 rounded-2xl bg-slate-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                </div>
+                                                <span class="text-[9px] font-semibold text-ios-dark">Kunci</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Interactive Mini App Viewport (Opens inside phone screen!) -->
+                                    <div id="phone-mini-app-view" class="hidden bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-berry-100 shadow-md">
+                                        <!-- Content injected dynamically when tapping an app -->
+                                    </div>
+
+                                    <!-- Bottom iOS Dock -->
+                                    <div>
+                                        <div class="bg-white/80 backdrop-blur-lg p-2 rounded-[22px] flex items-center justify-around border border-white shadow-xs">
+                                            <button onclick="openPhoneApp('camera')" class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center text-xs">📷</button>
+                                            <button onclick="openPhoneApp('music')" class="w-9 h-9 rounded-xl bg-berry-600 text-white flex items-center justify-center text-xs">🎵</button>
+                                            <button onclick="rotatePhoneTo('back')" class="w-9 h-9 rounded-xl bg-berry-100 text-berry-600 flex items-center justify-center text-xs font-bold" title="Lihat Belakang 3D">🔄</button>
+                                            <button onclick="lockPhoneScreen()" class="w-9 h-9 rounded-xl bg-ios-card text-ios-dark flex items-center justify-center text-xs" title="Kunci Layar">🔒</button>
+                                        </div>
+                                        <button onclick="lockPhoneScreen()" class="block w-24 h-1 bg-ios-dark/80 rounded-full mx-auto mt-2"></button>
+                                    </div>
+                                </div>
+
+                                <!-- ==================== iOS CONTROL CENTER OVERLAY INSIDE PHONE ==================== -->
+                                <div id="phone-control-center" class="hidden absolute inset-0 bg-black/40 backdrop-blur-md z-30 p-4 flex flex-col justify-between text-white">
+                                    <div class="flex items-center justify-between pt-6">
+                                        <span class="text-xs font-extrabold">Control Center</span>
+                                        <button onclick="togglePhoneControlCenter(event)" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">✕</button>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <div class="grid grid-cols-2 gap-2.5">
+                                            <div class="bg-berry-600 p-3 rounded-2xl">
+                                                <p class="text-[10px] font-bold">Wi-Fi Berry 7</p>
+                                                <p class="text-[9px] opacity-80">Terhubung</p>
+                                            </div>
+                                            <div class="bg-white/15 p-3 rounded-2xl">
+                                                <p class="text-[10px] font-bold">AirBerry Audio</p>
+                                                <p class="text-[9px] opacity-80">Aktif</p>
+                                            </div>
+                                        </div>
+                                        <div class="bg-white/15 p-3 rounded-2xl">
+                                            <div class="flex justify-between text-[10px] font-bold mb-1.5">
+                                                <span>Kecerahan Layar</span>
+                                                <span id="phone-cc-bright-val">100%</span>
+                                            </div>
+                                            <input type="range" min="40" max="120" value="100" oninput="adjustPhoneScreenBrightness(this.value)" class="w-full accent-berry-500 cursor-pointer">
+                                        </div>
+                                    </div>
+                                    <button onclick="togglePhoneControlCenter(event)" class="w-full py-2 rounded-full bg-white text-ios-dark text-xs font-bold">Selesai</button>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- ==================== BACK FACE: REALISTIC FINISH + TRIPLE CAMERA + CUTE BITTEN STRAWBERRY ==================== -->
+                        <div id="phone-back-surface" class="phone-face phone-face-back bg-gradient-to-br from-[#EE2238] via-[#D4172C] to-[#9E0E1E] flex flex-col justify-between items-center">
+                            
+                            <!-- Top Left Pro Triple-Camera Bump -->
+                            <div class="w-full flex justify-start">
+                                <div id="phone-camera-island" class="w-36 h-36 rounded-[32px] bg-black/20 backdrop-blur-md border border-white/25 p-3 shadow-lg relative">
+                                    <!-- Lens 1 (Main 48MP) -->
+                                    <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#141417] border-[3px] border-white/40 flex items-center justify-center shadow-md">
+                                        <div class="w-7 h-7 rounded-full camera-lens-3d flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-sky-400/30 blur-[0.5px]"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Lens 2 (Ultra Wide) -->
+                                    <div class="w-[52px] h-[52px] rounded-full bg-[#141417] border-[3px] border-white/40 flex items-center justify-center shadow-md mt-2.5">
+                                        <div class="w-7 h-7 rounded-full camera-lens-3d flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-rose-400/30 blur-[0.5px]"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Lens 3 (Periscope Telephoto) -->
+                                    <div class="absolute right-3 top-1/2 -translate-y-1/2 w-[52px] h-[52px] rounded-full bg-[#141417] border-[3px] border-white/40 flex items-center justify-center shadow-md">
+                                        <div class="w-7 h-7 rounded-full camera-lens-3d flex items-center justify-center">
+                                            <div class="w-2.5 h-2.5 rounded-full bg-indigo-400/30 blur-[0.5px]"></div>
+                                        </div>
+                                    </div>
+                                    <!-- Adaptive TrueTone Flash & LiDAR Scanner -->
+                                    <div class="absolute right-7 top-3 w-4 h-4 rounded-full bg-amber-100 border border-amber-300 shadow-xs"></div>
+                                    <div class="absolute right-7 bottom-3 w-4 h-4 rounded-full bg-[#111113] border border-white/15"></div>
+                                </div>
+                            </div>
+
+                            <!-- Center Cute Chubby Bitten Strawberry Emblem -->
+                            <div id="phone-back-logo-wrap" class="my-auto flex flex-col items-center justify-center p-4 rounded-full transition-all">
+                                <svg id="phone-back-strawberry-svg" class="w-24 h-24 drop-shadow-md transition-colors duration-300 text-white" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <mask id="back-berry-bite-mask">
+                                            <rect width="64" height="64" fill="white"/>
+                                            <!-- Iconic Curved Bite Mark on Top-Right -->
+                                            <circle cx="50.5" cy="26.5" r="8.4" fill="black"/>
+                                            <circle cx="46.8" cy="34.5" r="6.8" fill="black"/>
+                                        </mask>
+                                    </defs>
+                                    <!-- Cute Rounded Stem -->
+                                    <path d="M32 5.5C32 5.5 31.5 9.5 32 11.5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+                                    <!-- Cute Fluffy Leaf Crown -->
+                                    <path d="M32 9.5C29.2 9.5 27.1 11.4 26.6 13.6C23.2 12.2 18.8 13.1 17 16.2C20.2 17.8 24.5 18 27.9 16.9C29.1 18.8 30.5 19.8 32 19.8C33.5 19.8 34.9 18.8 36.1 16.9C39.5 18 43.8 17.8 47 16.2C45.2 13.1 40.8 12.2 37.4 13.6C36.9 11.4 34.8 9.5 32 9.5Z" fill="currentColor"/>
+                                    <!-- Chubby Cute Strawberry Body with Bite Mark -->
+                                    <g mask="url(#back-berry-bite-mask)">
+                                        <path d="M32 18.8C21.2 18.8 13.8 25.2 13.8 34.8C13.8 46.2 25 55.5 32 55.5C39 55.5 50.2 46.2 50.2 34.8C50.2 25.2 42.8 18.8 32 18.8Z" fill="currentColor"/>
+                                        <!-- Cute Berry Seeds -->
+                                        <ellipse cx="24.5" cy="28" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                        <ellipse cx="35.5" cy="27.5" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                        <ellipse cx="21.5" cy="36.5" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                        <ellipse cx="31.5" cy="36" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                        <ellipse cx="27.5" cy="45" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                        <ellipse cx="37" cy="43.5" rx="1.6" ry="2.4" fill="rgba(0,0,0,0.28)"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Bottom Brand Engraving -->
+                            <div id="phone-back-brand-text" class="text-center text-white/80">
+                                <p class="text-xs font-extrabold tracking-[0.25em] uppercase">MYPHONE</p>
+                                <p class="text-[9px] opacity-75 mt-0.5">Designed in Berry Studio</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Interactive Drag Hint -->
+                <p class="mt-4 text-xs text-ios-gray font-medium flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-berry-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                    </svg>
+                    <span>Geser (drag) HP untuk memutar 3D • Ketuk layar untuk berinteraksi</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. iOS SEGMENTED CONTROL & PRODUCT LINEUP ==================== -->
+    <section id="store" class="py-16 sm:py-24 px-4 sm:px-6 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <!-- Section Header + iOS Segmented Control Bar -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-berry-600">Jajaran Produk 2026</span>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-ios-dark mt-1">
+                        Pilih MYPHONE impianmu.
+                    </h2>
+                </div>
+
+                <!-- iOS Segmented Control Bar -->
+                <div class="inline-flex p-1.5 rounded-2xl bg-ios-card border border-black/[0.04] self-start md:self-auto overflow-x-auto max-w-full">
+                    <button onclick="filterProducts('all', this)" class="seg-btn active px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ios-dark shadow-sm ios-spring whitespace-nowrap">
+                        Semua Model
+                    </button>
+                    <button onclick="filterProducts('pro', this)" class="seg-btn px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ios-gray hover:text-ios-dark ios-spring whitespace-nowrap">
+                        Seri Pro
+                    </button>
+                    <button onclick="filterProducts('air', this)" class="seg-btn px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ios-gray hover:text-ios-dark ios-spring whitespace-nowrap">
+                        Seri Air
+                    </button>
+                    <button onclick="filterProducts('mini', this)" class="seg-btn px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ios-gray hover:text-ios-dark ios-spring whitespace-nowrap">
+                        Seri Mini
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Grid Container (Populated by JavaScript) -->
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+                <!-- Cards rendered dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. BENTO GRID FEATURES (iOS CONTROL CENTER STYLE) ==================== -->
+    <section id="features" class="py-16 sm:py-24 px-4 sm:px-6 bg-ios-card">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-wider text-berry-600">Inovasi Tanpa Batas</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-ios-dark mt-2">
+                    Didesain seperti iOS. Bertenaga seperti superkomputer.
+                </h2>
+            </div>
+
+            <!-- iOS Control Center / Widget Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Bento Card 1: Chip B19 Neural Engine (Span 2 cols on desktop) -->
+                <div class="md:col-span-2 bg-white squircle-lg p-7 sm:p-9 shadow-ios border border-black/[0.04] flex flex-col justify-between relative overflow-hidden group">
+                    <div class="max-w-md z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-berry-50 text-berry-600 text-xs font-bold mb-4">
+                            <span>Arsitektur 2nm</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-ios-dark">Chip B19 Pro Neural Engine</h3>
+                        <p class="mt-2.5 text-sm sm:text-base text-ios-gray leading-relaxed">
+                            CPU 6-core tercepat di smartphone dengan efisiensi daya 40% lebih hemat. Pemrosesan Berry Intelligence langsung di perangkat menjaga privasimu tetap aman.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Performance Mode Toggle (iOS Control Center Style) -->
+                    <div class="mt-8 pt-6 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-4 z-10">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-berry-600 text-white flex items-center justify-center font-bold text-sm">
+                                B19
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-ios-dark" id="chip-mode-label">Mode Berry Turbo Aktif</p>
+                                <p class="text-xs text-ios-gray" id="chip-mode-sub">Kecepatan GPU Ray-Tracing +35%</p>
+                            </div>
+                        </div>
+                        <!-- iOS Toggle Switch -->
+                        <label class="ios-switch relative inline-block w-12 h-7 cursor-pointer">
+                            <input type="checkbox" checked onchange="toggleChipMode(this)" class="sr-only">
+                            <span class="ios-slider absolute inset-0 bg-gray-300 rounded-full transition-colors before:content-[''] before:absolute before:w-5 before:h-5 before:left-1 before:bottom-1 before:bg-white before:rounded-full before:shadow-sm before:transition-transform"></span>
+                        </label>
+                    </div>
+
+                    <!-- Decorative Chip Graphic -->
+                    <div class="hidden sm:flex absolute -right-8 -bottom-8 w-48 h-48 rounded-[36px] bg-gradient-to-br from-berry-600 to-berry-700 text-white items-center justify-center shadow-berry-glow group-hover:scale-105 transition-transform">
+                        <div class="text-center">
+                            <p class="text-xs font-semibold opacity-80">MYPHONE</p>
+                            <p class="text-3xl font-black tracking-tighter">B19</p>
+                            <p class="text-[10px] uppercase tracking-widest mt-0.5">PRO CHIP</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Card 2: Baterai 36 Jam -->
+                <div class="bg-white squircle-lg p-7 sm:p-8 shadow-ios border border-black/[0.04] flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-berry-50 text-berry-600 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-ios-dark">Baterai hingga 36 Jam</h3>
+                        <p class="mt-2 text-sm text-ios-gray leading-relaxed">
+                            Pengisian cepat MagBerry 45W mengisi 60% daya hanya dalam 20 menit.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 bg-ios-card p-4 rounded-2xl">
+                        <div class="flex justify-between text-xs font-bold mb-2">
+                            <span class="text-ios-dark">Pemutaran Video</span>
+                            <span class="text-berry-600">36 Jam</span>
+                        </div>
+                        <div class="w-full h-3 bg-white rounded-full overflow-hidden p-0.5">
+                            <div class="w-[92%] h-full bg-gradient-to-r from-berry-500 to-berry-600 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Card 3: Layar 120Hz ProMotion + Interactive iOS Brightness Slider -->
+                <div class="bg-white squircle-lg p-7 sm:p-8 shadow-ios border border-black/[0.04] flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-2xl bg-berry-50 text-berry-600 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-ios-dark">Super Retina XDR 120Hz</h3>
+                        <p class="mt-2 text-sm text-ios-gray leading-relaxed">
+                            Kecerahan puncak luar ruangan hingga 2.500 nit dengan ProMotion adaptif.
+                        </p>
+                    </div>
+
+                    <!-- iOS Control Center Brightness Slider -->
+                    <div class="mt-6">
+                        <div class="flex justify-between text-xs font-semibold text-ios-gray mb-2">
+                            <span>Simulasi Kecerahan XDR</span>
+                            <span id="brightness-val" class="text-berry-600 font-bold">2.500 nit</span>
+                        </div>
+                        <input type="range" min="500" max="2500" value="2500" oninput="updateBrightness(this.value)" class="ios-range w-full">
+                    </div>
+                </div>
+
+                <!-- Bento Card 4: FaceID Berry & Privasi (Span 2 cols) -->
+                <div class="md:col-span-2 bg-gradient-to-r from-berry-600 to-berry-700 text-white squircle-lg p-7 sm:p-9 shadow-berry-glow flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                    <div class="max-w-lg">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-3">Keamanan Tingkat Tinggi</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold">FaceID Berry & Titanium Shield</h3>
+                        <p class="mt-2.5 text-sm sm:text-base text-white/85 leading-relaxed">
+                            Autentikasi wajah 3D secepat kilat bahkan dalam gelap total, dipadukan dengan kaca Ceramic Berry yang 3x lebih tahan benturan dan tahan air IP68.
+                        </p>
+                    </div>
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
+                        <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. iOS BOTTOM SHEET / CONFIGURATOR MODAL ==================== -->
+    <div id="config-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-sm p-0 sm:p-4 transition-opacity">
+        <div class="bg-white w-full max-w-2xl rounded-t-[32px] sm:rounded-[32px] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-[slideUp_0.35s_ease-out]">
+            <!-- iOS Sheet Drag Handle (Mobile) -->
+            <div class="sm:hidden w-10 h-1.5 bg-gray-300 rounded-full mx-auto mt-3"></div>
+
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between">
+                <div>
+                    <span id="modal-badge" class="text-[11px] font-bold uppercase tracking-wider text-berry-600">Konfigurasi Perangkat</span>
+                    <h3 id="modal-title" class="text-xl font-extrabold text-ios-dark">MYPHONE 17 Pro Max</h3>
+                </div>
+                <button onclick="closeConfigurator()" class="w-8 h-8 rounded-full bg-ios-card hover:bg-gray-200 flex items-center justify-center text-ios-dark transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- Preview Visual -->
+                <div class="bg-ios-card rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-6">
+                    <div id="modal-phone-preview" class="w-24 h-44 rounded-[24px] bg-berry-600 p-1.5 shadow-lg border-2 border-white shrink-0 transition-colors duration-300">
+                        <div class="w-full h-full rounded-[18px] bg-white/95 flex flex-col items-center justify-between p-2">
+                            <div class="w-8 h-2 bg-black rounded-full"></div>
+                            <svg class="w-7 h-7 text-berry-600" viewBox="0 0 32 32" fill="currentColor">
+                                <path d="M16 10.5C11.2 10.5 7.5 13.4 7.5 17.8C7.5 23.4 13.2 28.5 16 28.5C18.8 28.5 24.5 23.4 24.5 17.8C24.5 13.4 20.8 10.5 16 10.5Z"/>
+                            </svg>
+                            <div class="w-8 h-1 bg-gray-300 rounded-full"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <p id="modal-specs" class="text-xs font-semibold text-berry-600 mb-1">Chip B19 Pro • Layar 6.9" XDR</p>
+                        <p id="modal-desc" class="text-sm text-ios-gray leading-relaxed">
+                            Dilengkapi bodi Titanium kelas dirgantara, kamera 48MP BerryVision, dan daya tahan baterai terbaik.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 1: Pilih Warna -->
+                <div>
+                    <label class="block text-sm font-bold text-ios-dark mb-3">
+                        1. Pilih Warna: <span id="selected-color-name" class="text-berry-600 font-semibold">Strawberry Red</span>
+                    </label>
+                    <div id="modal-colors" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- Color buttons injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Pilih Kapasitas Penyimpanan -->
+                <div>
+                    <label class="block text-sm font-bold text-ios-dark mb-3">2. Pilih Kapasitas Penyimpanan</label>
+                    <div id="modal-storages" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- Storage buttons injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Step 3: Tukar Tambah (iOS Toggle Card) -->
+                <div class="p-4 rounded-2xl bg-ios-card flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-bold text-ios-dark">Tukar Tambah MYPHONE Lama</p>
+                        <p class="text-xs text-ios-gray">Hemat langsung Rp 2.500.000 dengan program Berry Trade-In</p>
+                    </div>
+                    <label class="ios-switch relative inline-block w-12 h-7 shrink-0 cursor-pointer">
+                        <input type="checkbox" id="tradein-toggle" onchange="updateModalPrice()" class="sr-only">
+                        <span class="ios-slider absolute inset-0 bg-gray-300 rounded-full transition-colors before:content-[''] before:absolute before:w-5 before:h-5 before:left-1 before:bottom-1 before:bg-white before:rounded-full before:shadow-sm before:transition-transform"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Modal Sticky Footer -->
+            <div class="px-6 py-4 bg-ios-card border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs text-ios-gray font-medium">Total Harga</p>
+                    <p id="modal-total-price" class="text-2xl font-extrabold text-ios-dark">Rp 21.999.000</p>
+                </div>
+                <button onclick="confirmAddToCart()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-berry-600 hover:bg-berry-700 text-white font-bold text-sm shadow-berry-glow ios-spring active:scale-95">
+                    Tambahkan ke Tas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. SLIDE-OVER SHOPPING BAG (TAS BELANJA iOS DRAWER) ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/40 backdrop-blur-xs">
+        <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
+            <!-- Cart Header -->
+            <div class="px-6 py-5 border-b border-black/[0.06] flex items-center justify-between ios-glass">
+                <div class="flex items-center gap-2.5">
+                    <h3 class="text-xl font-extrabold text-ios-dark">Tas Belanja</h3>
+                    <span id="cart-drawer-count" class="px-2.5 py-0.5 rounded-full bg-berry-50 text-berry-600 text-xs font-bold">0 item</span>
+                </div>
+                <button onclick="toggleCart(false)" class="w-8 h-8 rounded-full bg-ios-card hover:bg-gray-200 flex items-center justify-center text-ios-dark">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Empty state or cart items rendered here -->
+            </div>
+
+            <!-- Cart Summary & myphon Pay Checkout -->
+            <div class="p-6 bg-ios-card border-t border-black/[0.06] space-y-4">
+                <!-- Promo Code Input -->
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="Kode promo (coba: BERRY10)" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-black/10 text-xs font-semibold uppercase focus:outline-none focus:border-berry-600">
+                    <button onclick="applyPromoCode()" class="px-4 py-2.5 rounded-xl bg-ios-dark text-white text-xs font-bold hover:bg-black transition-colors">
+                        Pakai
+                    </button>
+                </div>
+                <p id="promo-feedback" class="text-xs font-medium hidden"></p>
+
+                <!-- Price Breakdown -->
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-ios-gray">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">Rp 0</span>
+                    </div>
+                    <div id="discount-row" class="hidden justify-between text-berry-600 font-semibold">
+                        <span>Diskon Promo (10%)</span>
+                        <span id="cart-discount">-Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-ios-gray">
+                        <span>Pengiriman Ekspres</span>
+                        <span class="text-emerald-600 font-semibold">Gratis</span>
+                    </div>
+                    <div class="pt-2 border-t border-black/10 flex justify-between text-base font-extrabold text-ios-dark">
+                        <span>Total Bayar</span>
+                        <span id="cart-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Simulated Apple Pay / MYPHONE Pay Button -->
+                <button onclick="processCheckout()" id="checkout-btn" class="w-full py-3.5 rounded-full bg-berry-600 hover:bg-berry-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm shadow-berry-glow ios-spring flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 32 32" fill="currentColor">
+                        <path d="M16 10.5C11.2 10.5 7.5 13.4 7.5 17.8C7.5 23.4 13.2 28.5 16 28.5C18.8 28.5 24.5 23.4 24.5 17.8C24.5 13.4 20.8 10.5 16 10.5Z"/>
+                    </svg>
+                    <span>Bayar dengan MYPHONE Pay</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CHECKOUT SUCCESS OVERLAY (iOS FACEID CONFIRMATION) ==================== -->
+    <div id="checkout-success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-md p-4">
+        <div class="bg-white max-w-sm w-full rounded-[32px] p-8 text-center shadow-2xl">
+            <div class="w-16 h-16 rounded-full bg-berry-50 text-berry-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-ios-dark">Pesanan Berhasil!</h3>
+            <p class="mt-2 text-sm text-ios-gray leading-relaxed">
+                Terima kasih telah berbelanja di <strong class="text-ios-dark">MYPHONE Store</strong>. Perangkat edisi Berry kamu sedang disiapkan untuk pengiriman prioritas.
+            </p>
+            <div class="mt-5 p-3 rounded-2xl bg-ios-card text-xs font-semibold text-ios-dark">
+                No. Pesanan: <span id="order-number" class="text-berry-600">#MP-882910</span>
+            </div>
+            <button onclick="closeSuccessModal()" class="mt-6 w-full py-3 rounded-full bg-berry-600 text-white font-bold text-sm shadow-berry-glow">
+                Selesai
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MOBILE FLOATING iOS TAB BAR ==================== -->
+    <div class="md:hidden fixed bottom-3 left-4 right-4 z-30 ios-glass rounded-full border border-black/10 shadow-ios px-6 py-2.5 flex items-center justify-around">
+        <a href="#hero" class="flex flex-col items-center gap-0.5 text-berry-600">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+            <span class="text-[10px] font-bold">Beranda</span>
+        </a>
+        <a href="#store" class="flex flex-col items-center gap-0.5 text-ios-gray hover:text-berry-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span class="text-[10px] font-semibold">Produk</span>
+        </a>
+        <a href="#features" class="flex flex-col items-center gap-0.5 text-ios-gray hover:text-berry-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span class="text-[10px] font-semibold">Fitur</span>
+        </a>
+        <button onclick="toggleCart(true)" class="relative flex flex-col items-center gap-0.5 text-ios-gray hover:text-berry-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="text-[10px] font-semibold">Tas</span>
+        </button>
+    </div>
+
+    <!-- ==================== 7. MINIMALIST FOOTER ==================== -->
+    <footer id="footer" class="bg-white border-t border-black/[0.06] pt-14 pb-24 md:pb-14 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b border-black/[0.06]">
+                <!-- Col 1: Brand -->
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-xl bg-berry-600 flex items-center justify-center">
+                            <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none">
+                                <defs>
+                                    <mask id="footer-berry-bite">
+                                        <rect width="40" height="40" fill="white"/>
+                                        <circle cx="31.5" cy="16.5" r="5.2" fill="black"/>
+                                        <circle cx="29.2" cy="21.5" r="4.3" fill="black"/>
+                                    </mask>
+                                </defs>
+                                <path d="M20 5C18.2 5 16.8 6.3 16.5 7.8C14.3 6.9 11.4 7.5 10.2 9.5C12.3 10.6 15.1 10.7 17.3 10C18.1 11.2 19 11.9 20 11.9C21 11.9 21.9 11.2 22.7 10C24.9 10.7 27.7 10.6 29.8 9.5C28.6 7.5 25.7 6.9 23.5 7.8C23.2 6.3 21.8 5 20 5Z" fill="white"/>
+                                <g mask="url(#footer-berry-bite)">
+                                    <path d="M20 11.5C13.2 11.5 8.5 15.6 8.5 21.6C8.5 28.8 15.6 34.8 20 34.8C24.4 34.8 31.5 28.8 31.5 21.6C31.5 15.6 26.8 11.5 20 11.5Z" fill="white"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span class="text-lg font-extrabold text-ios-dark">MYPHONE</span>
+                    </div>
+                    <p class="text-xs text-ios-gray leading-relaxed max-w-xs">
+                        Inovasi smartphone minimalis dengan performa tinggi dan estetika merah-putih ikonik. Dirancang untuk masa depan.
+                    </p>
+                </div>
+
+                <!-- Col 2: Belanja -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-ios-dark mb-3">Belanja & Pelajari</h4>
+                    <ul class="space-y-2 text-xs text-ios-gray">
+                        <li><a href="#store" class="hover:text-berry-600 transition-colors">MYPHONE 17 Pro Max</a></li>
+                        <li><a href="#store" class="hover:text-berry-600 transition-colors">MYPHONE 17 Pro</a></li>
+                        <li><a href="#store" class="hover:text-berry-600 transition-colors">MYPHONE 17 Air</a></li>
+                        <li><a href="#store" class="hover:text-berry-600 transition-colors">MYPHONE 17 Mini</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Layanan -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-ios-dark mb-3">Layanan MYPHONE</h4>
+                    <ul class="space-y-2 text-xs text-ios-gray">
+                        <li><a href="#features" class="hover:text-berry-600 transition-colors">BerryCare+ Protection</a></li>
+                        <li><a href="#store" class="hover:text-berry-600 transition-colors">Program Tukar Tambah</a></li>
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Cicilan 0% Kartu Kredit</a></li>
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Status Pengiriman</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Tentang -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-ios-dark mb-3">Tentang MYPHONE</h4>
+                    <ul class="space-y-2 text-xs text-ios-gray">
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Ruang Berita</a></li>
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Lingkungan & Daur Ulang</a></li>
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Privasi Pengguna</a></li>
+                        <li><a href="#footer" class="hover:text-berry-600 transition-colors">Hubungi Kami</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ios-gray">
+                <p>Hak Cipta © 2026 MYPHONE Inc. Seluruh hak cipta dilindungi undang-undang.</p>
+                <div class="flex items-center gap-4">
+                    <a href="#footer" class="hover:text-ios-dark">Kebijakan Privasi</a>
+                    <span>•</span>
+                    <a href="#footer" class="hover:text-ios-dark">Ketentuan Penggunaan</a>
+                    <span>•</span>
+                    <span class="font-semibold text-ios-dark">Indonesia</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // 1. Data Produk Smartphone MYPHONE (Lengkap dengan 5 varian warna ikonik)
+        const SHARED_COLORS = [
+            { name: 'Hitam Obsidian', hex: '#18181B', isPolka: false },
+            { name: 'Burgundy Tua', hex: '#5E1224', isPolka: false },
+            { name: 'Merah Stroberi', hex: '#E61E32', isPolka: false },
+            { name: 'Polkadot Putih Merah', hex: '#FFFFFF', isPolka: 'whitered' },
+            { name: 'Polkadot Merah Putih', hex: '#D9162B', isPolka: 'redwhite' }
+        ];
+
+        const PRODUCTS = [
+            {
+                id: 'mp-17-promax',
+                name: 'MYPHONE 17 Pro Max',
+                category: 'pro',
+                badge: 'Flagship Terbaik',
+                tagline: 'Layar 6.9" Super Retina XDR • Chip B19 Pro',
+                specs: 'Kamera 48MP BerryVision • Baterai 36 Jam • Titanium',
+                basePrice: 21999000,
+                colors: SHARED_COLORS,
+                storages: [
+                    { size: '256GB', addPrice: 0 },
+                    { size: '512GB', addPrice: 3000000 },
+                    { size: '1TB', addPrice: 6500000 }
+                ]
+            },
+            {
+                id: 'mp-17-pro',
+                name: 'MYPHONE 17 Pro',
+                category: 'pro',
+                badge: 'Paling Populer',
+                tagline: 'Layar 6.3" ProMotion 120Hz • Chip B19 Pro',
+                specs: 'Kamera 48MP Telefoto 5x • Titanium Ringan',
+                basePrice: 18499000,
+                colors: SHARED_COLORS,
+                storages: [
+                    { size: '128GB', addPrice: 0 },
+                    { size: '256GB', addPrice: 2000000 },
+                    { size: '512GB', addPrice: 5000000 },
+                    { size: '1TB', addPrice: 8500000 }
+                ]
+            },
+            {
+                id: 'mp-17-air',
+                name: 'MYPHONE 17 Air',
+                category: 'air',
+                badge: 'Ultra Tipis 5.5mm',
+                tagline: 'Layar 6.6" OLED • Chip B19 • Bobot 145g',
+                specs: 'Desain Aluminium-Kaca Merah Putih • Kamera 48MP',
+                basePrice: 14999000,
+                colors: SHARED_COLORS,
+                storages: [
+                    { size: '128GB', addPrice: 0 },
+                    { size: '256GB', addPrice: 2000000 },
+                    { size: '512GB', addPrice: 4500000 }
+                ]
+            },
+            {
+                id: 'mp-17-mini',
+                name: 'MYPHONE 17 Mini',
+                category: 'mini',
+                badge: 'Ringkas & Bertenaga',
+                tagline: 'Layar 5.8" Super Retina • Chip B19',
+                specs: 'Nyaman Satu Tangan • Dual Kamera BerryVision',
+                basePrice: 11999000,
+                colors: SHARED_COLORS,
+                storages: [
+                    { size: '128GB', addPrice: 0 },
+                    { size: '256GB', addPrice: 1800000 }
+                ]
+            }
+        ];
+
+        // State Aplikasi
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let cart = [];
+        let promoDiscount = 0;
+        let selectedProductState = {};
+        let activeModalConfig = null;
+        let islandExpanded = false;
+        let active3DColorKey = 'red';
+
+        // Format Rupiah Indonesia
+        function formatIDR(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Inisialisasi State Kartu Produk
+        PRODUCTS.forEach(p => {
+            selectedProductState[p.id] = {
+                colorIndex: 2, // Default Merah Stroberi
+                storageIndex: 0
+            };
+        });
+
+        // ==================== 3D PHONE INTERACTION & COLOR ENGINE ====================
+        const PHONE_3D_STYLES = {
+            'black': {
+                label: 'Hitam Obsidian (Obsidian Black)',
+                backBg: 'linear-gradient(135deg, #27272A 0%, #141417 55%, #09090B 100%)',
+                polkaClass: '',
+                frameColor: '#27272A',
+                logoColor: '#E4E4E7',
+                logoBadgeBg: 'transparent',
+                textColor: 'rgba(255,255,255,0.85)',
+                aura: 'rgba(24, 24, 27, 0.18)',
+                productColorIndex: 0
+            },
+            'burgundy': {
+                label: 'Burgundy Tua (Deep Burgundy)',
+                backBg: 'linear-gradient(135deg, #7A1830 0%, #580F21 55%, #3B0814 100%)',
+                polkaClass: '',
+                frameColor: '#580F21',
+                logoColor: '#FECDD6',
+                logoBadgeBg: 'transparent',
+                textColor: 'rgba(255,228,232,0.85)',
+                aura: 'rgba(94, 18, 36, 0.25)',
+                productColorIndex: 1
+            },
+            'red': {
+                label: 'Merah Stroberi (Berry Red)',
+                backBg: 'linear-gradient(135deg, #EE2238 0%, #D4172C 55%, #9E0E1E 100%)',
+                polkaClass: '',
+                frameColor: '#B81426',
+                logoColor: '#FFFFFF',
+                logoBadgeBg: 'transparent',
+                textColor: 'rgba(255,255,255,0.88)',
+                aura: 'rgba(230, 30, 50, 0.22)',
+                productColorIndex: 2
+            },
+            'polkadot-whitered': {
+                label: 'Polkadot Putih Merah',
+                backBg: '#FFFFFF',
+                polkaClass: 'pattern-polkadot-whitered',
+                frameColor: '#E61E32',
+                logoColor: '#E61E32',
+                logoBadgeBg: 'rgba(255,255,255,0.92)',
+                textColor: '#1D1D1F',
+                aura: 'rgba(230, 30, 50, 0.16)',
+                productColorIndex: 3
+            },
+            'polkadot-redwhite': {
+                label: 'Polkadot Merah Putih',
+                backBg: '#D9162B',
+                polkaClass: 'pattern-polkadot-redwhite',
+                frameColor: '#B81426',
+                logoColor: '#FFFFFF',
+                logoBadgeBg: 'rgba(217,22,43,0.88)',
+                textColor: '#FFFFFF',
+                aura: 'rgba(230, 30, 50, 0.24)',
+                productColorIndex: 4
+            }
+        };
+
+        // Add CSS rule dynamically for polkadot-redwhite
+        const extraStyle = document.createElement('style');
+        extraStyle.textContent = `
+            .pattern-polkadot-redwhite {
+                background-color: #D9162B !important;
+                background-image:
+                    radial-gradient(#FFFFFF 5.5px, transparent 6px),
+                    radial-gradient(#FFE4E8 5.5px, transparent 6px) !important;
+                background-size: 36px 36px !important;
+                background-position: 0 0, 18px 18px !important;
+            }
+        `;
+        document.head.appendChild(extraStyle);
+
+        let rotX = 4;
+        let rotY = -16;
+        let isDraggingPhone = false;
+        let startDragX = 0;
+        let startDragY = 0;
+        let isAutoSpinning = false;
+
+        function set3DPhoneColor(colorKey) {
+            active3DColorKey = colorKey;
+            const cfg = PHONE_3D_STYLES[colorKey];
+            if (!cfg) return;
+
+            document.getElementById('hero-color-label').textContent = cfg.label;
+            document.getElementById('phone-3d-aura').style.backgroundColor = cfg.aura;
+
+            // Update Back Surface
+            const backEl = document.getElementById('phone-back-surface');
+            backEl.classList.remove('pattern-polkadot-whitered', 'pattern-polkadot-redwhite');
+            if (cfg.polkaClass) {
+                backEl.style.background = '';
+                backEl.classList.add(cfg.polkaClass);
+            } else {
+                backEl.style.background = cfg.backBg;
+            }
+
+            // Update Metallic Frame Layers
+            document.querySelectorAll('.phone-frame-tint').forEach(layer => {
+                layer.style.background = cfg.frameColor;
+            });
+
+            // Update Cute Bitten Strawberry Logo & Text on Back
+            const logoSvg = document.getElementById('phone-back-strawberry-svg');
+            logoSvg.style.color = cfg.logoColor;
+            document.getElementById('phone-back-logo-wrap').style.backgroundColor = cfg.logoBadgeBg;
+            document.getElementById('phone-back-brand-text').style.color = cfg.textColor;
+
+            // Update Swatch Button Active States
+            document.querySelectorAll('.color-3d-btn').forEach(btn => {
+                btn.classList.remove('bg-berry-50', 'border-berry-200');
+                btn.classList.add('border-transparent');
+            });
+            const activeBtn = document.getElementById(`swatch-3d-${colorKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent');
+                activeBtn.classList.add('bg-berry-50', 'border-berry-200');
+            }
+
+            // Sync color selection to MYPHONE 17 Pro Max card
+            selectedProductState['mp-17-promax'].colorIndex = cfg.productColorIndex;
+            renderProducts();
+
+            // Automatically rotate to back view so user sees the new body finish & bitten strawberry logo
+            rotatePhoneTo('back');
+            triggerDynamicIsland(`Warna 3D: ${cfg.label.split(' (')[0]}`, '3D');
+        }
+
+        function rotatePhoneTo(view) {
+            const phone = document.getElementById('phone-3d-model');
+            isAutoSpinning = false;
+            phone.classList.remove('auto-spin');
+
+            // Reset button highlights
+            ['front', 'angle', 'back'].forEach(v => {
+                const b = document.getElementById(`btn-view-${v}`);
+                if (b) {
+                    b.classList.remove('bg-berry-600', 'text-white');
+                    b.classList.add('text-ios-dark');
+                }
+            });
+
+            if (view === 'front') {
+                rotX = 2;
+                rotY = 0;
+            } else if (view === 'angle') {
+                rotX = 5;
+                rotY = -24;
+            } else if (view === 'back') {
+                rotX = 3;
+                rotY = 180;
+            }
+
+            const activeBtn = document.getElementById(`btn-view-${view}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-berry-600', 'text-white');
+                activeBtn.classList.remove('text-ios-dark');
+            }
+
+            phone.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        }
+
+        function toggleAutoSpin() {
+            const phone = document.getElementById('phone-3d-model');
+            isAutoSpinning = !isAutoSpinning;
+            if (isAutoSpinning) {
+                phone.classList.add('auto-spin');
+            } else {
+                phone.classList.remove('auto-spin');
+                phone.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            }
+        }
+
+        // Mouse & Touch Drag Rotation for 3D Phone
+        function init3DPhoneDrag() {
+            const phone = document.getElementById('phone-3d-model');
+            if (!phone) return;
+
+            const onStart = (clientX, clientY, target) => {
+                // Jangan ganggu klik tombol/aplikasi di dalam layar sentuh
+                if (target.closest('button') || target.closest('input') || target.closest('#phone-mini-island')) return;
+                isDraggingPhone = true;
+                isAutoSpinning = false;
+                phone.classList.remove('auto-spin');
+                phone.classList.add('is-dragging');
+                startDragX = clientX;
+                startDragY = clientY;
+            };
+
+            const onMove = (clientX, clientY) => {
+                if (!isDraggingPhone) return;
+                const deltaX = clientX - startDragX;
+                const deltaY = clientY - startDragY;
+                rotY += deltaX * 0.55;
+                rotX = Math.max(-28, Math.min(28, rotX - deltaY * 0.35));
+                phone.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+                startDragX = clientX;
+                startDragY = clientY;
+            };
+
+            const onEnd = () => {
+                if (!isDraggingPhone) return;
+                isDraggingPhone = false;
+                phone.classList.remove('is-dragging');
+            };
+
+            phone.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY, e.target));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+
+            phone.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (isDraggingPhone && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        // ==================== INTERACTIVE PHONE TOUCHSCREEN FUNCTIONS ====================
+        function unlockPhoneScreen() {
+            rotatePhoneTo('front');
+            document.getElementById('screen-lock').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('screen-home').classList.add('flex');
+        }
+
+        function lockPhoneScreen() {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('flex');
+            document.getElementById('screen-lock').classList.remove('hidden');
+            document.getElementById('phone-mini-app-view').classList.add('hidden');
+        }
+
+        function togglePhoneMusicIsland(e) {
+            e.stopPropagation();
+            const island = document.getElementById('phone-mini-island');
+            const text = document.getElementById('mini-island-text');
+            if (text.textContent === 'Berry Beats') {
+                text.textContent = 'Playing: Strawberry Sky';
+                island.style.minWidth = '155px';
+            } else {
+                text.textContent = 'Berry Beats';
+                island.style.minWidth = '96px';
+            }
+        }
+
+        function togglePhoneControlCenter(e) {
+            if (e) e.stopPropagation();
+            const cc = document.getElementById('phone-control-center');
+            cc.classList.toggle('hidden');
+        }
+
+        function adjustPhoneScreenBrightness(val) {
+            document.getElementById('phone-cc-bright-val').textContent = `${val}%`;
+            document.getElementById('phone-touchscreen').style.filter = `brightness(${val / 100})`;
+        }
+
+        function openPhoneApp(appName) {
+            const view = document.getElementById('phone-mini-app-view');
+            view.classList.remove('hidden');
+
+            if (appName === 'camera') {
+                view.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-extrabold text-berry-600">BerryVision 48MP</span>
+                        <button onclick="document.getElementById('phone-mini-app-view').classList.add('hidden')" class="text-[10px] font-bold text-ios-gray">Tutup</button>
+                    </div>
+                    <div class="h-24 rounded-xl bg-gradient-to-tr from-berry-900 via-berry-600 to-rose-300 flex flex-col items-center justify-center text-white relative overflow-hidden">
+                        <span class="text-2xl">🍓</span>
+                        <span class="text-[9px] font-bold mt-1">Zoom 5x Optik Siap</span>
+                    </div>
+                `;
+            } else if (appName === 'music') {
+                view.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-extrabold text-berry-600">MYPHONE Music</span>
+                        <button onclick="document.getElementById('phone-mini-app-view').classList.add('hidden')" class="text-[10px] font-bold text-ios-gray">Tutup</button>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-berry-600 text-white flex items-center justify-center text-base">🎧</div>
+                        <div>
+                            <p class="text-[11px] font-extrabold text-ios-dark">Strawberry Sky</p>
+                            <p class="text-[9px] text-ios-gray">Spatial Audio • Lossless</p>
+                        </div>
+                    </div>
+                `;
+            } else if (appName === 'themes') {
+                view.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-extrabold text-berry-600">Ganti Warna Bodi 3D</span>
+                        <button onclick="document.getElementById('phone-mini-app-view').classList.add('hidden')" class="text-[10px] font-bold text-ios-gray">Tutup</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 pt-1">
+                        <button onclick="set3DPhoneColor('black')" class="w-7 h-7 rounded-full bg-[#18181B] border border-black/20" title="Hitam"></button>
+                        <button onclick="set3DPhoneColor('burgundy')" class="w-7 h-7 rounded-full bg-[#5E1224] border border-black/20" title="Burgundy"></button>
+                        <button onclick="set3DPhoneColor('red')" class="w-7 h-7 rounded-full bg-[#E61E32] border border-black/20" title="Merah"></button>
+                        <button onclick="set3DPhoneColor('polkadot-whitered')" class="w-7 h-7 rounded-full border border-black/20" style="background-color:#FFF; background-image: radial-gradient(#E61E32 1.8px, transparent 2px); background-size: 6px 6px;" title="Polkadot Putih"></button>
+                        <button onclick="set3DPhoneColor('polkadot-redwhite')" class="w-7 h-7 rounded-full border border-black/20" style="background-color:#D9162B; background-image: radial-gradient(#FFF 1.8px, transparent 2px); background-size: 6px 6px;" title="Polkadot Merah"></button>
+                    </div>
+                `;
+            }
+        }
+
+        function buyHeroConfiguredPhone() {
+            const cfg = PHONE_3D_STYLES[active3DColorKey];
+            selectedProductState['mp-17-promax'].colorIndex = cfg ? cfg.productColorIndex : 2;
+            openConfigurator('mp-17-promax');
+        }
+
+        // Render Daftar Produk
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filtered = PRODUCTS.filter(p => {
+                const matchCat = currentCategory === 'all' || p.category === currentCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    p.tagline.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-ios-card rounded-3xl">
+                        <p class="text-lg font-bold text-ios-dark">Produk tidak ditemukan</p>
+                        <p class="text-sm text-ios-gray mt-1">Coba kata kunci lain atau pilih kategori Semua Model.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(product => {
+                const state = selectedProductState[product.id];
+                const activeColor = product.colors[state.colorIndex];
+                const activeStorage = product.storages[state.storageIndex];
+                const finalPrice = product.basePrice + activeStorage.addPrice;
+                const isLightColor = activeColor.hex === '#FFFFFF';
+
+                let bodyStyle = `background-color: ${activeColor.hex};`;
+                if (activeColor.isPolka === 'whitered') {
+                    bodyStyle = `background-color: #FFFFFF; background-image: radial-gradient(#E61E32 3px, transparent 3.4px), radial-gradient(#FF2D55 3px, transparent 3.4px); background-size: 16px 16px; background-position: 0 0, 8px 8px;`;
+                } else if (activeColor.isPolka === 'redwhite') {
+                    bodyStyle = `background-color: #D9162B; background-image: radial-gradient(#FFFFFF 3px, transparent 3.4px), radial-gradient(#FFE4E8 3px, transparent 3.4px); background-size: 16px 16px; background-position: 0 0, 8px 8px;`;
+                }
+
+                return `
+                    <div class="bg-ios-card squircle-lg p-6 flex flex-col justify-between border border-black/[0.04] hover:bg-white hover:shadow-ios-hover ios-spring group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-berry-50 text-berry-600">
+                                    ${product.badge}
+                                </span>
+                                <span class="text-[11px] font-semibold text-ios-gray uppercase">${product.category}</span>
+                            </div>
+
+                            <!-- Interactive Smartphone Back+Front Illustration -->
+                            <div onclick="openConfigurator('${product.id}')" class="cursor-pointer my-4 flex justify-center py-4">
+                                <div class="w-28 h-52 rounded-[26px] p-2.5 shadow-md transition-all duration-300 group-hover:scale-105 border ${isLightColor ? 'border-gray-300' : 'border-white/30'} flex flex-col justify-between items-center relative" style="${bodyStyle}">
+                                    <!-- Camera Bump Mini -->
+                                    <div class="w-full flex justify-start">
+                                        <div class="w-11 h-11 rounded-xl bg-black/25 backdrop-blur-xs border border-white/25 p-1 grid grid-cols-2 gap-0.5">
+                                            <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-white/40"></span>
+                                            <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-white/40 mt-2"></span>
+                                            <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-white/40 -mt-1.5"></span>
+                                        </div>
+                                    </div>
+                                    <!-- Cute Bitten Strawberry Logo -->
+                                    <div class="p-1.5 rounded-full ${activeColor.isPolka ? 'bg-white/90' : ''}">
+                                        <svg class="w-9 h-9 ${activeColor.isPolka === 'whitered' ? 'text-berry-600' : 'text-white'} drop-shadow-xs" viewBox="0 0 40 40" fill="none">
+                                            <defs>
+                                                <mask id="card-berry-bite-${product.id}">
+                                                    <rect width="40" height="40" fill="white"/>
+                                                    <circle cx="31.5" cy="16.5" r="5.2" fill="black"/>
+                                                    <circle cx="29.2" cy="21.5" r="4.3" fill="black"/>
+                                                </mask>
+                                            </defs>
+                                            <path d="M20 5C18.2 5 16.8 6.3 16.5 7.8C14.3 6.9 11.4 7.5 10.2 9.5C12.3 10.6 15.1 10.7 17.3 10C18.1 11.2 19 11.9 20 11.9C21 11.9 21.9 11.2 22.7 10C24.9 10.7 27.7 10.6 29.8 9.5C28.6 7.5 25.7 6.9 23.5 7.8C23.2 6.3 21.8 5 20 5Z" fill="currentColor"/>
+                                            <g mask="url(#card-berry-bite-${product.id})">
+                                                <path d="M20 11.5C13.2 11.5 8.5 15.6 8.5 21.6C8.5 28.8 15.6 34.8 20 34.8C24.4 34.8 31.5 28.8 31.5 21.6C31.5 15.6 26.8 11.5 20 11.5Z" fill="currentColor"/>
+                                            </g>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[7px] font-extrabold tracking-widest uppercase ${activeColor.isPolka === 'whitered' ? 'text-ios-dark bg-white/80 px-1.5 rounded' : 'text-white/80'}">MYPHONE</span>
+                                </div>
+                            </div>
+
+                            <h3 class="text-xl font-extrabold text-ios-dark tracking-tight">${product.name}</h3>
+                            <p class="text-xs font-medium text-ios-gray mt-1">${product.tagline}</p>
+
+                            <!-- Color Swatch Selector -->
+                            <div class="mt-4">
+                                <p class="text-[11px] font-semibold text-ios-gray mb-2">Warna: <span class="text-ios-dark">${activeColor.name}</span></p>
+                                <div class="flex items-center gap-2">
+                                    ${product.colors.map((c, idx) => {
+                                        let swatchBg = `background-color: ${c.hex};`;
+                                        if (c.isPolka === 'whitered') {
+                                            swatchBg = `background-color: #FFFFFF; background-image: radial-gradient(#E61E32 1.8px, transparent 2px); background-size: 7px 7px;`;
+                                        } else if (c.isPolka === 'redwhite') {
+                                            swatchBg = `background-color: #D9162B; background-image: radial-gradient(#FFFFFF 1.8px, transparent 2px); background-size: 7px 7px;`;
+                                        }
+                                        return `
+                                            <button onclick="selectCardColor('${product.id}', ${idx})" title="${c.name}"
+                                                class="w-6 h-6 rounded-full border transition-transform ${idx === state.colorIndex ? 'ring-2 ring-offset-2 ring-berry-600 scale-110' : 'border-black/20 hover:scale-105'}"
+                                                style="${swatchBg}">
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Storage Capacity Pills -->
+                            <div class="mt-4">
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${product.storages.map((s, idx) => `
+                                        <button onclick="selectCardStorage('${product.id}', ${idx})"
+                                            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${idx === state.storageIndex ? 'bg-ios-dark text-white' : 'bg-white text-ios-dark border border-black/10 hover:border-berry-600'}">
+                                            ${s.size}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-black/[0.06]">
+                            <p class="text-xs text-ios-gray">Harga</p>
+                            <p class="text-lg font-extrabold text-ios-dark">${formatIDR(finalPrice)}</p>
+
+                            <div class="mt-3 flex items-center gap-2">
+                                <button onclick="quickAddToCart('${product.id}')" class="flex-1 py-2.5 px-4 rounded-full bg-berry-600 hover:bg-berry-700 text-white text-xs font-bold shadow-sm ios-spring active:scale-95">
+                                    Tambah ke Tas
+                                </button>
+                                <button onclick="openConfigurator('${product.id}')" class="py-2.5 px-3.5 rounded-full bg-white hover:bg-gray-100 text-ios-dark border border-black/10 text-xs font-bold ios-spring">
+                                    Beli
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Handler Filter Segmented Control
+        function filterProducts(category, btnElement) {
+            currentCategory = category;
+            document.querySelectorAll('.seg-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-ios-dark', 'shadow-sm');
+                btn.classList.add('text-ios-gray');
+            });
+            if (btnElement) {
+                btnElement.classList.add('bg-white', 'text-ios-dark', 'shadow-sm');
+                btnElement.classList.remove('text-ios-gray');
+            }
+            renderProducts();
+        }
+
+        function filterByCategory(cat) {
+            const buttons = document.querySelectorAll('.seg-btn');
+            const map = { 'all': 0, 'pro': 1, 'air': 2, 'mini': 3 };
+            filterProducts(cat, buttons[map[cat]]);
+        }
+
+        // Handler Pilih Warna & Storage pada Kartu
+        function selectCardColor(productId, colorIdx) {
+            selectedProductState[productId].colorIndex = colorIdx;
+            renderProducts();
+        }
+
+        function selectCardStorage(productId, storageIdx) {
+            selectedProductState[productId].storageIndex = storageIdx;
+            renderProducts();
+        }
+
+        // ==================== DYNAMIC ISLAND NOTIFICATION SYSTEM ====================
+        function triggerDynamicIsland(title, badgeText) {
+            const island = document.getElementById('dynamic-island');
+            const titleEl = document.getElementById('island-title');
+            const rightEl = document.getElementById('island-right');
+
+            titleEl.textContent = title;
+            rightEl.innerHTML = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-berry-600 text-white">${badgeText}</span>`;
+
+            // Expand animation
+            island.style.width = '340px';
+            island.style.height = '46px';
+
+            setTimeout(() => {
+                island.style.width = '290px';
+                island.style.height = '38px';
+            }, 3200);
+        }
+
+        function expandIslandToggle() {
+            const island = document.getElementById('dynamic-island');
+            islandExpanded = !islandExpanded;
+            if (islandExpanded) {
+                island.style.width = '345px';
+                island.style.height = '54px';
+                document.getElementById('island-title').textContent = 'Gunakan kode BERRY10 hemat 10%';
+            } else {
+                island.style.width = '290px';
+                island.style.height = '38px';
+                document.getElementById('island-title').textContent = 'Promo Berry: Diskon 10%';
+            }
+        }
+
+        // ==================== CONFIGURATOR MODAL (iOS SHEET) ====================
+        function openConfigurator(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            const state = selectedProductState[productId];
+
+            activeModalConfig = {
+                product,
+                colorIndex: state.colorIndex,
+                storageIndex: state.storageIndex,
+                tradeIn: false
+            };
+
+            document.getElementById('modal-badge').textContent = product.badge;
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-specs').textContent = product.tagline;
+            document.getElementById('modal-desc').textContent = product.specs;
+            document.getElementById('tradein-toggle').checked = false;
+
+            renderModalOptions();
+
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfigurator() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderModalOptions() {
+            const { product, colorIndex, storageIndex } = activeModalConfig;
+            const activeColor = product.colors[colorIndex];
+
+            document.getElementById('selected-color-name').textContent = activeColor.name;
+            const preview = document.getElementById('modal-phone-preview');
+            if (activeColor.isPolka === 'whitered') {
+                preview.style.background = '#FFFFFF';
+                preview.style.backgroundImage = 'radial-gradient(#E61E32 3px, transparent 3.4px), radial-gradient(#FF2D55 3px, transparent 3.4px)';
+                preview.style.backgroundSize = '14px 14px';
+                preview.style.backgroundPosition = '0 0, 7px 7px';
+            } else if (activeColor.isPolka === 'redwhite') {
+                preview.style.background = '#D9162B';
+                preview.style.backgroundImage = 'radial-gradient(#FFFFFF 3px, transparent 3.4px), radial-gradient(#FFE4E8 3px, transparent 3.4px)';
+                preview.style.backgroundSize = '14px 14px';
+                preview.style.backgroundPosition = '0 0, 7px 7px';
+            } else {
+                preview.style.backgroundImage = 'none';
+                preview.style.backgroundColor = activeColor.hex;
+            }
+
+            // Render Colors
+            document.getElementById('modal-colors').innerHTML = product.colors.map((c, idx) => {
+                let dotStyle = `background-color: ${c.hex};`;
+                if (c.isPolka === 'whitered') {
+                    dotStyle = `background-color: #FFFFFF; background-image: radial-gradient(#E61E32 1.8px, transparent 2px); background-size: 6px 6px;`;
+                } else if (c.isPolka === 'redwhite') {
+                    dotStyle = `background-color: #D9162B; background-image: radial-gradient(#FFFFFF 1.8px, transparent 2px); background-size: 6px 6px;`;
+                }
+                return `
+                    <button onclick="setModalColor(${idx})" class="p-3 rounded-2xl border text-left flex items-center gap-2.5 transition-all ${idx === colorIndex ? 'border-berry-600 bg-berry-50/50 ring-1 ring-berry-600' : 'border-black/10 hover:border-black/30'}">
+                        <span class="w-5 h-5 rounded-full border border-black/20 shrink-0" style="${dotStyle}"></span>
+                        <span class="text-xs font-bold text-ios-dark truncate">${c.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Render Storages
+            document.getElementById('modal-storages').innerHTML = product.storages.map((s, idx) => `
+                <button onclick="setModalStorage(${idx})" class="p-3 rounded-2xl border text-center transition-all ${idx === storageIndex ? 'border-berry-600 bg-berry-50/50 ring-1 ring-berry-600' : 'border-black/10 hover:border-black/30'}">
+                    <p class="text-sm font-extrabold text-ios-dark">${s.size}</p>
+                    <p class="text-[10px] text-ios-gray mt-0.5">${s.addPrice === 0 ? 'Termasuk' : '+' + formatIDR(s.addPrice)}</p>
+                </button>
+            `).join('');
+
+            updateModalPrice();
+        }
+
+        function setModalColor(idx) {
+            activeModalConfig.colorIndex = idx;
+            renderModalOptions();
+        }
+
+        function setModalStorage(idx) {
+            activeModalConfig.storageIndex = idx;
+            renderModalOptions();
+        }
+
+        function updateModalPrice() {
+            const { product, storageIndex } = activeModalConfig;
+            const tradeIn = document.getElementById('tradein-toggle').checked;
+            activeModalConfig.tradeIn = tradeIn;
+
+            let total = product.basePrice + product.storages[storageIndex].addPrice;
+            if (tradeIn) total -= 2500000;
+
+            document.getElementById('modal-total-price').textContent = formatIDR(total);
+        }
+
+        function confirmAddToCart() {
+            const { product, colorIndex, storageIndex, tradeIn } = activeModalConfig;
+            const color = product.colors[colorIndex];
+            const storage = product.storages[storageIndex];
+            let price = product.basePrice + storage.addPrice - (tradeIn ? 2500000 : 0);
+
+            addItemToCart({
+                key: `${product.id}-${color.name}-${storage.size}-${tradeIn}`,
+                name: product.name,
+                color: color.name,
+                colorHex: color.hex,
+                storage: storage.size,
+                tradeIn,
+                price
+            });
+
+            closeConfigurator();
+            toggleCart(true);
+        }
+
+        // ==================== SHOPPING BAG (KERANJANG BELANJA) ====================
+        function quickAddToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            const state = selectedProductState[productId];
+            const color = product.colors[state.colorIndex];
+            const storage = product.storages[state.storageIndex];
+            const price = product.basePrice + storage.addPrice;
+
+            addItemToCart({
+                key: `${product.id}-${color.name}-${storage.size}-false`,
+                name: product.name,
+                color: color.name,
+                colorHex: color.hex,
+                storage: storage.size,
+                tradeIn: false,
+                price
+            });
+        }
+
+        function addItemToCart(item) {
+            const existing = cart.find(c => c.key === item.key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+            updateCartUI();
+            triggerDynamicIsland(`Ditambahkan: ${item.name}`, 'Tas +1');
+        }
+
+        function updateItemQty(key, delta) {
+            const idx = cart.findIndex(c => c.key === key);
+            if (idx === -1) return;
+
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = totalQty;
+            document.getElementById('cart-drawer-count').textContent = `${totalQty} item`;
+
+            const container = document.getElementById('cart-items-container');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                checkoutBtn.disabled = true;
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-ios-card flex items-center justify-center text-ios-gray mb-4">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-base font-bold text-ios-dark">Tas belanjamu masih kosong</p>
+                        <p class="text-xs text-ios-gray mt-1 max-w-xs">Jelajahi jajaran MYPHONE terbaru dan temukan warna favoritmu.</p>
+                    </div>
+                `;
+            } else {
+                checkoutBtn.disabled = false;
+                container.innerHTML = cart.map(item => `
+                    <div class="p-4 rounded-2xl bg-ios-card flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-14 rounded-xl border border-black/15 shrink-0 flex items-center justify-center" style="background-color: ${item.colorHex}">
+                                <div class="w-7 h-11 rounded-lg bg-white/90"></div>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-extrabold text-ios-dark truncate">${item.name}</h4>
+                                <p class="text-xs text-ios-gray">${item.color} • ${item.storage}</p>
+                                ${item.tradeIn ? '<span class="inline-block text-[10px] font-bold text-berry-600">Termasuk Tukar Tambah</span>' : ''}
+                                <p class="text-xs font-bold text-ios-dark mt-1">${formatIDR(item.price * item.qty)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Stepper Controls -->
+                        <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-full border border-black/10 shrink-0">
+                            <button onclick="updateItemQty('${item.key}', -1)" class="w-6 h-6 rounded-full hover:bg-gray-100 font-bold text-sm text-ios-dark">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateItemQty('${item.key}', 1)" class="w-6 h-6 rounded-full hover:bg-gray-100 font-bold text-sm text-ios-dark">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Calculate Totals
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const discountAmount = Math.round(subtotal * promoDiscount);
+            const total = subtotal - discountAmount;
+
+            document.getElementById('cart-subtotal').textContent = formatIDR(subtotal);
+            document.getElementById('cart-total').textContent = formatIDR(total);
+
+            const discountRow = document.getElementById('discount-row');
+            if (discountAmount > 0) {
+                discountRow.classList.remove('hidden');
+                discountRow.classList.add('flex');
+                document.getElementById('cart-discount').textContent = `-${formatIDR(discountAmount)}`;
+            } else {
+                discountRow.classList.add('hidden');
+                discountRow.classList.remove('flex');
+            }
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            const feedback = document.getElementById('promo-feedback');
+            feedback.classList.remove('hidden');
+
+            if (code === 'BERRY10' || code === 'MYPHONE10') {
+                promoDiscount = 0.10;
+                feedback.textContent = 'Kode promo BERRY10 berhasil diterapkan! Hemat 10%.';
+                feedback.className = 'text-xs font-semibold text-emerald-600';
+                triggerDynamicIsland('Promo BERRY10 Aktif!', '-10%');
+            } else {
+                promoDiscount = 0;
+                feedback.textContent = 'Kode promo tidak valid. Coba gunakan BERRY10.';
+                feedback.className = 'text-xs font-semibold text-berry-600';
+            }
+            updateCartUI();
+        }
+
+        function toggleCart(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+            } else {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) return;
+            toggleCart(false);
+
+            const randomOrder = '#MP-' + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('order-number').textContent = randomOrder;
+
+            const successModal = document.getElementById('checkout-success-modal');
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+
+            // Reset cart
+            cart = [];
+            promoDiscount = 0;
+            document.getElementById('promo-input').value = '';
+            document.getElementById('promo-feedback').classList.add('hidden');
+            updateCartUI();
+            triggerDynamicIsland('Pembayaran Berhasil!', 'Lunas');
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.getElementById('checkout-success-modal');
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        }
+
+        // ==================== UI INTERACTIVE HELPERS ====================
+        function toggleSearchBar() {
+            const drawer = document.getElementById('search-drawer');
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) {
+                document.getElementById('search-input').focus();
+            }
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            renderProducts();
+            if (val.trim().length > 0) {
+                document.getElementById('store').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function toggleChipMode(checkbox) {
+            const label = document.getElementById('chip-mode-label');
+            const sub = document.getElementById('chip-mode-sub');
+            if (checkbox.checked) {
+                label.textContent = 'Mode Berry Turbo Aktif';
+                sub.textContent = 'Kecepatan GPU Ray-Tracing +35%';
+                triggerDynamicIsland('B19 Pro: Mode Turbo', 'ON');
+            } else {
+                label.textContent = 'Mode Hemat Daya Adaptif';
+                sub.textContent = 'Daya tahan baterai hingga 42 jam';
+                triggerDynamicIsland('B19 Pro: Hemat Daya', 'ECO');
+            }
+        }
+
+        function updateBrightness(val) {
+            document.getElementById('brightness-val').textContent = `${Number(val).toLocaleString('id-ID')} nit`;
+        }
+
+        // Real-time iOS Clock Update
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const timeStr = `${hours}:${mins}`;
+            const clockEl = document.getElementById('ios-clock');
+            const phoneTime = document.getElementById('phone-screen-time');
+            const lockClock = document.getElementById('lock-big-clock');
+            if (clockEl) clockEl.textContent = timeStr;
+            if (phoneTime) phoneTime.textContent = timeStr;
+            if (lockClock) lockClock.textContent = timeStr;
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            init3DPhoneDrag();
+            renderProducts();
+            updateCartUI();
+            updateClock();
+            setInterval(updateClock, 30000);
+        });
+    </script>
+</body>
+</html>
